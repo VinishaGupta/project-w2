@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import mandapImg from "./assets/image.png";
 
 const ceremonyOptions = [
   "Roka",
@@ -44,7 +45,7 @@ const budgetOptions = [
 ];
 
 const weddingImages = {
-  hero: "https://images.unsplash.com/photo-1754782921180-674165dec130?auto=format&fit=crop&w=1400&q=85",
+  hero: mandapImg,
   wedding: "https://images.unsplash.com/photo-1753687748127-f8051b69e20b?auto=format&fit=crop&w=1400&q=85",
   haldi: "https://images.pexels.com/photos/17262007/pexels-photo-17262007/free-photo-of-indian-wedding-custom-with-splashing-liquid-on-the-groom.jpeg?auto=compress&cs=tinysrgb&w=1400",
   mehendi: "https://images.pexels.com/photos/36354615/pexels-photo-36354615/free-photo-of-intricate-bridal-mehndi-application-on-arm.jpeg?auto=compress&cs=tinysrgb&w=1400",
@@ -350,7 +351,7 @@ function App() {
           <div className="hero-image">
             <img
               src={weddingImages.hero}
-              alt="Indian bride and groom in traditional wedding attire"
+              alt="Indian couple under a floral wedding mandap"
             />
 
             <div className="image-overlay"></div>
