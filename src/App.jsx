@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 
 const ceremonyOptions = [
@@ -16,6 +16,40 @@ const ceremonyOptions = [
   "Night Wedding",
   "Reception",
   "Other",
+];
+
+const weddingImages = {
+  hero: "https://images.unsplash.com/photo-1754782921180-674165dec130?auto=format&fit=crop&w=1400&q=85",
+  wedding: "https://images.unsplash.com/photo-1753687748127-f8051b69e20b?auto=format&fit=crop&w=1400&q=85",
+  haldi: "https://images.pexels.com/photos/17262007/pexels-photo-17262007/free-photo-of-indian-wedding-custom-with-splashing-liquid-on-the-groom.jpeg?auto=compress&cs=tinysrgb&w=1400",
+  mehendi: "https://images.pexels.com/photos/36354615/pexels-photo-36354615/free-photo-of-intricate-bridal-mehndi-application-on-arm.jpeg?auto=compress&cs=tinysrgb&w=1400",
+};
+
+const portfolioItems = [
+  {
+    number: "01",
+    category: "THE WEDDING COLLECTION",
+    title: "Timeless beginnings",
+    image: weddingImages.wedding,
+    alt: "Traditional Indian wedding ceremony",
+    className: "portfolio-large",
+  },
+  {
+    number: "02",
+    category: "THE CELEBRATION",
+    title: "Golden moments",
+    image: weddingImages.haldi,
+    alt: "Indian wedding celebration and rituals",
+    className: "",
+  },
+  {
+    number: "03",
+    category: "THE DETAILS",
+    title: "Little things, forever",
+    image: weddingImages.mehendi,
+    alt: "Intricate Indian bridal mehendi",
+    className: "",
+  },
 ];
 
 function App() {
@@ -36,35 +70,70 @@ function App() {
 
   const [submitted, setSubmitted] = useState(false);
 
+  // Subtle reveal animation when sections enter the viewport
+  useEffect(() => {
+    const elements = document.querySelectorAll(".scroll-reveal");
+
+    if (!("IntersectionObserver" in window)) {
+      elements.forEach((element) =>
+        element.classList.add("is-visible")
+      );
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
+
   const addCeremony = () => {
-    setCeremonies((prev) => [
-      ...prev,
-      { id: Date.now(), name: "", date: "" },
+    setCeremonies((previous) => [
+      ...previous,
+      { id: Date.now() + Math.random(), name: "", date: "" },
     ]);
   };
 
   const removeCeremony = (id) => {
     if (ceremonies.length === 1) return;
-    setCeremonies((prev) => prev.filter((item) => item.id !== id));
+
+    setCeremonies((previous) =>
+      previous.filter((ceremony) => ceremony.id !== id)
+    );
   };
 
   const updateCeremony = (id, field, value) => {
-    setCeremonies((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item
+    setCeremonies((previous) =>
+      previous.map((ceremony) =>
+        ceremony.id === id
+          ? { ...ceremony, [field]: value }
+          : ceremony
       )
     );
   };
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
     const booking = {
       ...formData,
@@ -72,6 +141,7 @@ function App() {
       submittedAt: new Date().toISOString(),
     };
 
+    // Demo only: this does not send the enquiry to a server.
     console.log("Wedding booking enquiry:", booking);
 
     setSubmitted(true);
@@ -95,18 +165,25 @@ function App() {
         </a>
 
         <div className="nav-links">
-          <a href="https://www.instagram.com/dreamy_frames.official?dmpr=c2hzdmdoaW5uOTZw">REELS</a>
+          <a
+            href="https://www.instagram.com/dreamy_frames.official/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            REELS
+          </a>
+
           <a href="#highlights">HIGHLIGHTS</a>
-          {/* <a href="#booking">CONTACT</a> */}
+
           <a href="#booking" className="nav-button">
             BOOK YOUR DATE <span>↗</span>
           </a>
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero */}
       <section className="hero" id="home">
-        <div className="hero-content reveal">
+        <div className="hero-content">
           <p className="eyebrow">
             <span></span> PRESERVING YOUR FOREVER
           </p>
@@ -127,6 +204,7 @@ function App() {
             <a href="#booking" className="gold-button">
               LET'S PLAN YOUR WEDDING <span>↗</span>
             </a>
+
             <a href="#portfolio" className="text-link">
               EXPLORE OUR WORK ↓
             </a>
@@ -138,9 +216,15 @@ function App() {
           </div>
         </div>
 
-        <div className="hero-visual reveal">
+        <div className="hero-visual">
           <div className="hero-image">
+            <img
+              src={weddingImages.hero}
+              alt="Indian bride and groom in traditional wedding attire"
+            />
+
             <div className="image-overlay"></div>
+
             <div className="image-caption">
               <span>01 / 03</span>
               <p>A celebration of forever.</p>
@@ -156,17 +240,21 @@ function App() {
           </div>
         </div>
 
-        <div className="vertical-text">LOVE IN EVERY FRAME — 2026</div>
+        <div className="vertical-text">
+          LOVE IN EVERY FRAME — 2026
+        </div>
       </section>
 
-      {/* Intro Section */}
-      <section className="intro-section" id="about">
+      {/* Introduction */}
+      <section className="intro-section scroll-reveal" id="about">
         <p className="eyebrow">BEYOND PHOTOGRAPHY</p>
+
         <h2>
           We don't just capture weddings.
           <br />
           We capture <i>how they felt.</i>
         </h2>
+
         <p>
           From the nervous smiles before the ceremony to the
           happy tears during the vows, every emotion deserves
@@ -174,60 +262,74 @@ function App() {
         </p>
       </section>
 
-      {/* Portfolio Section */}
-      <section className="portfolio-section" id="portfolio">
-        <div className="section-heading">
+      {/* Portfolio */}
+      <section
+        className="portfolio-section scroll-reveal"
+        id="portfolio"
+      >
+        <div id="highlights" className="section-heading">
           <div>
             <p className="eyebrow">A GLIMPSE INTO FOREVER</p>
-            <h2>Stories we've <i>captured.</i></h2>
+            <h2>
+              Stories we've <i>captured.</i>
+            </h2>
           </div>
+
           <span>01 — OUR PORTFOLIO</span>
         </div>
 
         <div className="portfolio-grid">
-          <div className="portfolio-card portfolio-large">
-            <div className="portfolio-placeholder wedding-one">
-              <span>THE WEDDING COLLECTION</span>
-              <h3>Timeless beginnings</h3>
-            </div>
-          </div>
+          {portfolioItems.map((item) => (
+            <article
+              className={`portfolio-card ${item.className}`}
+              key={item.number}
+            >
+              <img
+                src={item.image}
+                alt={item.alt}
+                loading="lazy"
+              />
 
-          <div className="portfolio-card">
-            <div className="portfolio-placeholder wedding-two">
-              <span>THE CELEBRATION</span>
-              <h3>Golden moments</h3>
-            </div>
-          </div>
-
-          <div className="portfolio-card">
-            <div className="portfolio-placeholder wedding-three">
-              <span>THE DETAILS</span>
-              <h3>Little things, forever</h3>
-            </div>
-          </div>
+              <div className="portfolio-overlay">
+                <span>{item.category}</span>
+                <h3>{item.title}</h3>
+                <small>EXPLORE THE STORY ↗</small>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* Booking Section */}
-      <section className="booking-section" id="booking">
+      {/* Booking */}
+      <section
+        className="booking-section scroll-reveal"
+        id="booking"
+      >
         <div className="booking-header">
           <p className="eyebrow">INQUIRE & RESERVE</p>
-          <h2>Book Your <i>Celebration.</i></h2>
+
+          <h2>
+            Book Your <i>Celebration.</i>
+          </h2>
+
           <p>
-            We document a curated number of weddings each season.
-            Tell us about your special day, and let's create
-            something beautiful together.
+            We document a curated number of intimate and
+            multi-day Indian weddings each season. Share your
+            details and ceremony schedule below.
           </p>
         </div>
 
         {submitted ? (
           <div className="success-message">
             <div className="success-icon">✧</div>
+
             <h2>Thank you for reaching out!</h2>
+
             <p>
-              Your wedding enquiry has been received on this
-              device. We'll look forward to hearing your story.
+              Your enquiry has been recorded in this demo.
+              We look forward to hearing your story.
             </p>
+
             <button
               className="gold-button"
               onClick={() => setSubmitted(false)}
@@ -246,8 +348,9 @@ function App() {
 
             <div className="form-grid">
               <div className="form-group">
-                <label>FULL NAME *</label>
+                <label htmlFor="fullName">FULL NAME *</label>
                 <input
+                  id="fullName"
                   type="text"
                   name="fullName"
                   placeholder="Your full name"
@@ -258,8 +361,9 @@ function App() {
               </div>
 
               <div className="form-group">
-                <label>EMAIL ADDRESS *</label>
+                <label htmlFor="email">EMAIL ADDRESS *</label>
                 <input
+                  id="email"
                   type="email"
                   name="email"
                   placeholder="you@example.com"
@@ -270,8 +374,9 @@ function App() {
               </div>
 
               <div className="form-group">
-                <label>PHONE NUMBER *</label>
+                <label htmlFor="phone">PHONE NUMBER *</label>
                 <input
+                  id="phone"
                   type="tel"
                   name="phone"
                   placeholder="+91 98765 43210"
@@ -283,8 +388,9 @@ function App() {
               </div>
 
               <div className="form-group">
-                <label>DESIRED LOCATION *</label>
+                <label htmlFor="location">DESIRED LOCATION *</label>
                 <input
+                  id="location"
                   type="text"
                   name="location"
                   placeholder="City, venue or destination"
@@ -311,19 +417,24 @@ function App() {
               {ceremonies.map((ceremony, index) => (
                 <div className="ceremony-row" key={ceremony.id}>
                   <div className="form-group ceremony-select">
-                    <label>CEREMONY {index + 1}</label>
+                    <label htmlFor={`ceremony-${ceremony.id}`}>
+                      CEREMONY {index + 1}
+                    </label>
+
                     <select
+                      id={`ceremony-${ceremony.id}`}
                       value={ceremony.name}
-                      onChange={(e) =>
+                      onChange={(event) =>
                         updateCeremony(
                           ceremony.id,
                           "name",
-                          e.target.value
+                          event.target.value
                         )
                       }
                       required
                     >
                       <option value="">Select a ceremony</option>
+
                       {ceremonyOptions.map((option) => (
                         <option key={option} value={option}>
                           {option}
@@ -333,15 +444,19 @@ function App() {
                   </div>
 
                   <div className="form-group ceremony-date">
-                    <label>EVENT DATE</label>
+                    <label htmlFor={`date-${ceremony.id}`}>
+                      EVENT DATE
+                    </label>
+
                     <input
+                      id={`date-${ceremony.id}`}
                       type="date"
                       value={ceremony.date}
-                      onChange={(e) =>
+                      onChange={(event) =>
                         updateCeremony(
                           ceremony.id,
                           "date",
-                          e.target.value
+                          event.target.value
                         )
                       }
                     />
@@ -370,7 +485,7 @@ function App() {
               <span>+</span> ADD ANOTHER CEREMONY
             </button>
 
-            {/* Wedding information */}
+            {/* Celebration details */}
             <div className="form-section-title">
               <span>03</span>
               <h3>YOUR CELEBRATION</h3>
@@ -378,8 +493,12 @@ function App() {
 
             <div className="form-grid">
               <div className="form-group">
-                <label>EXPECTED GUEST COUNT</label>
+                <label htmlFor="guestCount">
+                  EXPECTED GUEST COUNT
+                </label>
+
                 <select
+                  id="guestCount"
                   name="guestCount"
                   value={formData.guestCount}
                   onChange={handleChange}
@@ -395,8 +514,12 @@ function App() {
               </div>
 
               <div className="form-group">
-                <label>PHOTOGRAPHY PACKAGE</label>
+                <label htmlFor="package">
+                  PHOTOGRAPHY PACKAGE
+                </label>
+
                 <select
+                  id="package"
                   name="package"
                   value={formData.package}
                   onChange={handleChange}
@@ -411,8 +534,10 @@ function App() {
               </div>
 
               <div className="form-group">
-                <label>ESTIMATED BUDGET</label>
+                <label htmlFor="budget">ESTIMATED BUDGET</label>
+
                 <select
+                  id="budget"
                   name="budget"
                   value={formData.budget}
                   onChange={handleChange}
@@ -435,8 +560,12 @@ function App() {
             </div>
 
             <div className="form-group message-group">
-              <label>YOUR VISION & EXPECTATIONS</label>
+              <label htmlFor="message">
+                YOUR VISION & EXPECTATIONS
+              </label>
+
               <textarea
+                id="message"
                 name="message"
                 rows="5"
                 placeholder="Tell us about your wedding, your vision, special requirements or anything else we should know..."
@@ -451,7 +580,10 @@ function App() {
                 regarding your wedding enquiry.
               </p>
 
-              <button type="submit" className="gold-button submit-button">
+              <button
+                type="submit"
+                className="gold-button submit-button"
+              >
                 SEND YOUR ENQUIRY <span>↗</span>
               </button>
             </div>
@@ -461,15 +593,19 @@ function App() {
 
       {/* Footer */}
       <footer className="footer">
-        <a href="#home" className="footer-brand">EVERAFTER ✧</a>
+        <a href="#home" className="footer-brand">
+          EVERAFTER ✧
+        </a>
+
         <p>Every moment deserves to last forever.</p>
+
         <div className="footer-bottom">
           <span>© 2026 EVERAFTER PHOTOGRAPHY</span>
           <a href="#home">BACK TO TOP ↑</a>
         </div>
       </footer>
 
-      {/* Floating contact button */}
+      {/* Floating contact */}
       <a
         className="floating-contact"
         href="https://wa.me/919876543210"
@@ -478,7 +614,6 @@ function App() {
       >
         <span>◉</span> CONTACT US
       </a>
-
     </div>
   );
 }
