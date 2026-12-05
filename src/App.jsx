@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 
 const ceremonyOptions = [
@@ -16,6 +15,32 @@ const ceremonyOptions = [
   "Night Wedding",
   "Reception",
   "Other",
+];
+
+const guestCountOptions = [
+  "Below 100",
+  "100 – 300",
+  "300 – 500",
+  "500 – 800",
+  "800 – 1000",
+  "1000+",
+];
+
+const packageOptions = [
+  "Photography",
+  "Cinematography",
+  "Photography + Cinematography",
+  "Complete Wedding Coverage",
+  "Custom Package",
+];
+
+const budgetOptions = [
+  "Below ₹50,000",
+  "₹50,000 – ₹1,00,000",
+  "₹1,00,000 – ₹2,00,000",
+  "₹2,00,000 – ₹5,00,000",
+  "₹5,00,000+",
+  "Let's discuss",
 ];
 
 const weddingImages = {
@@ -51,6 +76,111 @@ const portfolioItems = [
     className: "",
   },
 ];
+
+function ThemedSelect({
+  id,
+  name,
+  value,
+  onChange,
+  options,
+  placeholder = "Select an option",
+  required = false,
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const handleSelect = (optionValue) => {
+    onChange({
+      target: { name, value: optionValue },
+    });
+    setOpen(false);
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      className={`themed-select ${open ? "is-open" : ""}`}
+    >
+      {/* Hidden native select preserves browser required validation */}
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={onChange}
+        required={required}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="themed-select-native"
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        className={`themed-select-trigger ${value ? "has-value" : ""}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((previous) => !previous)}
+      >
+        <span>{value || placeholder}</span>
+        <svg
+          className="themed-select-chevron"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {open && (
+        <ul className="themed-select-menu" role="listbox">
+          {options.map((option) => {
+            const isSelected = value === option;
+            return (
+              <li
+                key={option}
+                role="option"
+                aria-selected={isSelected}
+                className={`themed-select-option ${isSelected ? "is-selected" : ""}`}
+                onClick={() => handleSelect(option)}
+              >
+                <span>{option}</span>
+                {isSelected && <span className="themed-select-mark">✧</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function App() {
   const [ceremonies, setCeremonies] = useState([
@@ -226,7 +356,7 @@ function App() {
             <div className="image-overlay"></div>
 
             <div className="image-caption">
-              <span>01 / 03</span>
+              {/* <span>01 / 03</span> */}
               <p>A celebration of forever.</p>
             </div>
           </div>
@@ -421,8 +551,9 @@ function App() {
                       CEREMONY {index + 1}
                     </label>
 
-                    <select
+                    <ThemedSelect
                       id={`ceremony-${ceremony.id}`}
+                      name={`ceremony-${ceremony.id}`}
                       value={ceremony.name}
                       onChange={(event) =>
                         updateCeremony(
@@ -431,16 +562,10 @@ function App() {
                           event.target.value
                         )
                       }
+                      options={ceremonyOptions}
+                      placeholder="Select a ceremony"
                       required
-                    >
-                      <option value="">Select a ceremony</option>
-
-                      {ceremonyOptions.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
 
                   <div className="form-group ceremony-date">
@@ -497,20 +622,14 @@ function App() {
                   EXPECTED GUEST COUNT
                 </label>
 
-                <select
+                <ThemedSelect
                   id="guestCount"
                   name="guestCount"
                   value={formData.guestCount}
                   onChange={handleChange}
-                >
-                  <option value="">Select guest count</option>
-                  <option>Below 100</option>
-                  <option>100 – 300</option>
-                  <option>300 – 500</option>
-                  <option>500 – 800</option>
-                  <option>800 – 1000</option>
-                  <option>1000+</option>
-                </select>
+                  options={guestCountOptions}
+                  placeholder="Select guest count"
+                />
               </div>
 
               <div className="form-group">
@@ -518,38 +637,27 @@ function App() {
                   PHOTOGRAPHY PACKAGE
                 </label>
 
-                <select
+                <ThemedSelect
                   id="package"
                   name="package"
                   value={formData.package}
                   onChange={handleChange}
-                >
-                  <option value="">Choose a package</option>
-                  <option>Photography</option>
-                  <option>Cinematography</option>
-                  <option>Photography + Cinematography</option>
-                  <option>Complete Wedding Coverage</option>
-                  <option>Custom Package</option>
-                </select>
+                  options={packageOptions}
+                  placeholder="Choose a package"
+                />
               </div>
 
               <div className="form-group">
                 <label htmlFor="budget">ESTIMATED BUDGET</label>
 
-                <select
+                <ThemedSelect
                   id="budget"
                   name="budget"
                   value={formData.budget}
                   onChange={handleChange}
-                >
-                  <option value="">Select your budget</option>
-                  <option>Below ₹50,000</option>
-                  <option>₹50,000 – ₹1,00,000</option>
-                  <option>₹1,00,000 – ₹2,00,000</option>
-                  <option>₹2,00,000 – ₹5,00,000</option>
-                  <option>₹5,00,000+</option>
-                  <option>Let's discuss</option>
-                </select>
+                  options={budgetOptions}
+                  placeholder="Select your budget"
+                />
               </div>
             </div>
 
