@@ -44,7 +44,7 @@ const budgetOptions = [
 ];
 
 const weddingImages = {
-  hero: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85",
+  hero: "https://images.unsplash.com/photo-1754782921180-674165dec130?auto=format&fit=crop&w=1400&q=85",
   wedding: "https://images.unsplash.com/photo-1753687748127-f8051b69e20b?auto=format&fit=crop&w=1400&q=85",
   haldi: "https://images.pexels.com/photos/17262007/pexels-photo-17262007/free-photo-of-indian-wedding-custom-with-splashing-liquid-on-the-groom.jpeg?auto=compress&cs=tinysrgb&w=1400",
   mehendi: "https://images.pexels.com/photos/36354615/pexels-photo-36354615/free-photo-of-intricate-bridal-mehndi-application-on-arm.jpeg?auto=compress&cs=tinysrgb&w=1400",
@@ -118,6 +118,7 @@ function ThemedSelect({
       ref={rootRef}
       className={`themed-select ${open ? "is-open" : ""}`}
     >
+      {/* Hidden native select preserves browser required validation */}
       <select
         id={id}
         name={name}
@@ -199,6 +200,7 @@ function App() {
 
   const [submitted, setSubmitted] = useState(false);
 
+  // Subtle reveal animation when sections enter the viewport
   useEffect(() => {
     const elements = document.querySelectorAll(".scroll-reveal");
 
@@ -269,6 +271,7 @@ function App() {
       submittedAt: new Date().toISOString(),
     };
 
+    // Demo only: this does not send the enquiry to a server.
     console.log("Wedding booking enquiry:", booking);
 
     setSubmitted(true);
@@ -347,13 +350,13 @@ function App() {
           <div className="hero-image">
             <img
               src={weddingImages.hero}
-              alt="Sunlit bridal bouquet and wedding portrait"
+              alt="Indian bride and groom in traditional wedding attire"
             />
 
             <div className="image-overlay"></div>
 
             <div className="image-caption">
-              <span>01 / 03</span>
+              {/* <span>01 / 03</span> */}
               <p>A celebration of forever.</p>
             </div>
           </div>
